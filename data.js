@@ -74,7 +74,7 @@ const PLAN_TEXT=`1|1101|CIENCIAS MATEMÁTICAS|6|—|13|08/12/2025||CONVALIDACION
 5|5206|AUDITORÍA DE SISTEMAS|4|5104`;
 const PLAN=PLAN_TEXT.split('\n').map(line=>{const a=line.split('|');return {year:+a[0],code:a[1],name:a[2],credits:+a[3],prereq:a[4],grade:a[5]?+a[5]:null,date:a[6]||'—',teacher:a[7]||'',mode:a[8]||'',period:a[9]==='E'?'':a[9]||'',type:a[10]==='E'||a[9]==='E'?'ELECTIVO':'OBLIGATORIO'};});
 const PAYMENTS=[['16/03/2026','182050070002201','MATRICULA ALUMNOS REGULARES',50],['03/01/2026','182050070000101','CURSO DE VERANO',200],['27/03/2025','0027421','CONVALIDACIONES DE PREGRADO',33]];
-// Parciales ajustadas para la simulación: producen los finales del PDF.
+// Evaluaciones configuradas en código: los promedios se calculan al cargar.
 // Se conservan los pesos de las capturas. PDU-I se actualiza a 14.
 const DEFAULT_NOTE_DETAILS={
  '1201':[['PEUI',1,15],['PEUII',1,13],['PEUIII',1,16],['PEUIV',1,12]],
@@ -83,8 +83,7 @@ const DEFAULT_NOTE_DETAILS={
  '2205':[['Unidad I',1,14],['Unidad II',1,12],['Unidad III',1,14],['Unidad IV',2,15]],
  '2206':[['PDU-I',1,14],['PDU-II',1,18],['PDU-III',2,20],['PDU-IV',3,18]]
 };
-const NOTE_DETAILS=JSON.parse(JSON.stringify(DEFAULT_NOTE_DETAILS));
-const NOTES_STORAGE_KEY='aac-evaluations-v1';
+const NOTE_DETAILS=Object.freeze(Object.fromEntries(Object.entries(DEFAULT_NOTE_DETAILS).map(([code,details])=>[code,Object.freeze(details.map(detail=>Object.freeze([...detail])))])));
 function calculateCourseAverage(details){
  if(!Array.isArray(details)||!details.length)throw new Error('Faltan evaluaciones.');
  let sum=0,weights=0;
@@ -94,16 +93,6 @@ function calculateCourseAverage(details){
  }
  return Number((sum/weights).toFixed(2));
 }
-// Sólo se recuperan notas válidas; los nombres y pesos proceden de la configuración.
-try{
- const stored=JSON.parse(localStorage.getItem(NOTES_STORAGE_KEY)||'{}');
- for(const [code,defaults] of Object.entries(DEFAULT_NOTE_DETAILS)){
-  const values=stored?.[code];
-  if(Array.isArray(values)&&values.length===defaults.length&&values.every(n=>Number.isFinite(n)&&n>=0&&n<=20)){
-   NOTE_DETAILS[code]=defaults.map(([label,weight],i)=>[label,weight,values[i]]);
-  }
- }
-}catch{/* El almacenamiento puede no estar disponible o contener datos inválidos. */}
 function syncCourseGrades(){
  HISTORY.forEach(c=>{
   c[4]=calculateCourseAverage(NOTE_DETAILS[c[0]]);
@@ -149,24 +138,12 @@ function refreshAcademicTotals(){
  const accumulated=PLAN.filter(c=>c.grade!==null);
  ACCUMULATED_AVERAGE=accumulated.reduce((s,c)=>s+c.credits*c.grade,0)/accumulated.reduce((s,c)=>s+c.credits,0);
 }
-function saveCourseNotes(code,values){
- const defaults=DEFAULT_NOTE_DETAILS[code];
- if(!defaults||!Array.isArray(values)||values.length!==defaults.length)throw new Error('Evaluaciones inválidas.');
- const details=defaults.map(([label,weight],i)=>[label,weight,values[i]]);
- calculateCourseAverage(details);
- NOTE_DETAILS[code]=details;
- refreshAcademicTotals();
- try{
-  localStorage.setItem(NOTES_STORAGE_KEY,JSON.stringify(Object.fromEntries(Object.entries(NOTE_DETAILS).map(([key,notes])=>[key,notes.map(n=>n[2])]))));
-  return true;
- }catch{return false;}
-}
 refreshAcademicTotals();
 // Sólo fechas visibles: no se generan asistencias para intervalos no capturados.
 const ATTENDANCE={
- '1201':{percent:52.94,rows:[['11/12/2026','Tarde'],['08/12/2026','Presente'],['04/12/2026','Ausente'],['01/12/2026','Presente'],['27/11/2026','Ausente'],['24/11/2026','Ausente'],['20/11/2026','Tarde'],['17/11/2026','Ausente'],['11/09/2026','Presente'],['08/09/2026','Presente'],['04/09/2026','Ausente'],['01/09/2026','Presente'],['28/08/2026','Ausente'],['25/08/2026','Ausente'],['21/08/2026','Ausente'],['18/08/2026','Ausente']]},
+ '1201':{percent:23,rows:[['11/12/2026','Tarde'],['08/12/2026','Presente'],['04/12/2026','Ausente'],['01/12/2026','Presente'],['27/11/2026','Ausente'],['24/11/2026','Ausente'],['20/11/2026','Tarde'],['17/11/2026','Ausente'],['11/09/2026','Presente'],['08/09/2026','Presente'],['04/09/2026','Ausente'],['01/09/2026','Presente'],['28/08/2026','Ausente'],['25/08/2026','Ausente'],['21/08/2026','Ausente'],['18/08/2026','Ausente']]},
  '2202':{percent:2.94,rows:[['11/12/2026','Presente'],['07/12/2026','Presente'],['04/12/2026','Presente'],['30/11/2026','Presente'],['27/11/2026','Ausente'],['23/11/2026','Presente'],['20/11/2026','Presente'],['16/11/2026','Presente'],['11/09/2026','Presente'],['07/09/2026','Presente'],['04/09/2026','Presente'],['31/08/2026','Presente'],['28/08/2026','Presente'],['24/08/2026','Presente'],['21/08/2026','Presente'],['17/08/2026','Presente']]},
  '2204':{percent:23.53,rows:[['09/12/2026','Presente'],['07/12/2026','Presente'],['02/12/2026','Presente'],['30/11/2026','Presente'],['25/11/2026','Presente'],['23/11/2026','Presente'],['18/11/2026','Presente'],['16/11/2026','Presente'],['09/09/2026','Presente'],['07/09/2026','Ausente'],['02/09/2026','Presente'],['31/08/2026','Ausente'],['26/08/2026','Ausente'],['24/08/2026','Ausente'],['19/08/2026','Ausente'],['17/08/2026','Presente']]},
- '2205':{percent:61.76,rows:[['07/12/2026','Presente'],['02/12/2026','Ausente'],['30/11/2026','Tarde'],['25/11/2026','Tarde'],['23/11/2026','Ausente'],['18/11/2026','Ausente'],['16/11/2026','Ausente'],['11/11/2026','Ausente'],['14/09/2026','Ausente'],['09/09/2026','Ausente'],['07/09/2026','Ausente'],['02/09/2026','Ausente'],['31/08/2026','Ausente'],['26/08/2026','Ausente'],['24/08/2026','Ausente'],['19/08/2026','Ausente']]},
+ '2205':{percent:23,rows:[['07/12/2026','Presente'],['02/12/2026','Ausente'],['30/11/2026','Tarde'],['25/11/2026','Tarde'],['23/11/2026','Ausente'],['18/11/2026','Ausente'],['16/11/2026','Ausente'],['11/11/2026','Ausente'],['14/09/2026','Ausente'],['09/09/2026','Ausente'],['07/09/2026','Ausente'],['02/09/2026','Ausente'],['31/08/2026','Ausente'],['26/08/2026','Ausente'],['24/08/2026','Ausente'],['19/08/2026','Ausente']]},
  '2206':{percent:23.53,rows:[['09/12/2026','Presente'],['08/12/2026','Presente'],['02/12/2026','Presente'],['01/12/2026','Ausente'],['25/11/2026','Ausente'],['24/11/2026','Presente'],['18/11/2026','Presente'],['17/11/2026','Presente'],['06/10/2026','Presente'],['06/10/2026','Presente'],['02/09/2026','Presente'],['02/09/2026','Presente'],['01/09/2026','Ausente'],['25/08/2026','Ausente'],['19/08/2026','Ausente'],['18/08/2026','Presente']]}
 };

@@ -71,6 +71,9 @@ td{padding:14px 16px}
 .metric-label svg{width:15px;height:15px}
 .metric strong{font-size:30px;margin:12px 0 6px}
 .metric span{font-size:12px}
+.metric-progress{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.progress-ring{display:block;position:relative;width:42px;height:42px;flex:none;border-radius:50%;background:conic-gradient(#fff calc(var(--progress)*1%),#ffffff2e 0)}
+.progress-ring:after{content:'';position:absolute;inset:5px;border-radius:50%;background:#2455ad}
 .dashboard-grid,.profile-grid{gap:17px}
 .stack{gap:17px}
 .timeline{padding:4px 20px 20px}
@@ -125,16 +128,6 @@ td{padding:14px 16px}
 .note-row{padding:12px 20px;gap:17px;min-height:65px}
 .note-index{padding:12px 17px;border-radius:14px;font-size:16px}
 .note-row p{font-size:12px;margin-top:4px}
-.final-grade{display:flex;justify-content:space-between;align-items:center;padding:16px 4px 0;color:var(--muted);font-size:12px}
-.final-grade strong{font-size:18px;color:var(--text)}
-.note-row .note-input{width:82px;margin-left:auto;flex:none;padding:7px 8px;text-align:center;border:1px solid transparent;appearance:textfield;-moz-appearance:textfield}
-.note-input::-webkit-inner-spin-button,.note-input::-webkit-outer-spin-button{appearance:none;margin:0}
-.note-row .note-input:focus{outline:2px solid #78a6ff;outline-offset:2px}
-.note-row .note-input:invalid{border-color:#ff776c}
-.notes-formula{font-size:12px;color:var(--muted);padding:10px 4px 0;line-height:1.6;overflow-wrap:anywhere}
-.notes-error{font-size:12px;color:#ffaaa0;padding:8px 4px 0}
-.notes-error:empty{display:none}
-button:disabled{cursor:not-allowed;opacity:.5}
 .absence-banner{display:flex;justify-content:space-between;align-items:center;gap:15px;background:#65120c;color:#ffb0a4;padding:17px;border-radius:14px;margin-bottom:13px}
 .absence-banner strong{font-size:22px}
 .attendance-list{border:1px solid var(--line);border-radius:14px;overflow:auto;max-height:min(390px,52dvh);scrollbar-width:thin;scrollbar-color:#41516a transparent}
@@ -142,7 +135,6 @@ button:disabled{cursor:not-allowed;opacity:.5}
 .attendance-row:last-child{border-bottom:0}
 .attendance-status{font-size:12px;font-weight:700;border-radius:25px;padding:6px 11px}
 .present{background:#003c2b;color:#2cdb9c}.absent{background:#6b1009;color:#ffad9a}.late{background:#593000;color:#ffae57}
-.attendance-gap{padding:10px 20px;font-size:11px;color:var(--muted);background:var(--card2)}
 .login h1{font-size:48px}
 .login-description{font-size:16px}
 .login-panel{padding:40px clamp(30px,5.3vw,85px)}
