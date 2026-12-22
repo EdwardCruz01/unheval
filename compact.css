@@ -1,0 +1,184 @@
+/* Escala compacta: medidas reales, sin modificar el zoom del navegador. */
+body{font-size:14px}
+svg{width:19px;height:19px}
+button{padding:9px 13px;border-radius:9px}
+h1{font-size:25px}h2{font-size:20px}h3{font-size:18px}
+.topbar{height:60px;padding:0 12px}
+.topbar .crest{transform:scale(.84);transform-origin:left center;margin-right:-6px}
+.wordmark{font-size:16px;letter-spacing:3px;padding-left:12px}
+.wordmark small{font-size:10px;letter-spacing:3px}
+.top-actions{gap:14px}
+.top-actions .install{padding:6px 12px}
+.install svg{width:27px;height:27px;padding:5px}
+.square{padding:9px}
+.account{min-width:247px;padding:6px 12px;gap:12px;border-radius:19px}
+.account small{font-size:10px;margin-top:4px}
+.avatar-small{padding:7px}
+.layout{grid-template-columns:clamp(210px,17.5vw,270px) minmax(0,1fr);height:calc(100dvh - 60px)}
+.sidebar{padding:6px 15px 12px 0}
+.nav-item{font-size:14px;min-height:38px;padding:8px 17px;gap:13px;border-radius:12px}
+.nav-item svg{width:19px;height:19px}
+.nav-section{font-size:11px;padding:16px 12px 6px;letter-spacing:.8px}
+.nav-section:before{width:7px;height:7px;margin-right:8px}
+.external-label{font-size:10px;margin:18px 8px 10px}
+.external{padding:10px 15px;border-radius:13px}
+.content{padding:26px;border-radius:17px}
+.footer{padding:12px 26px 9px;font-size:11px}
+.panel,.card{border-radius:19px}
+.panel-head{padding:23px 30px;gap:16px}
+.panel-head p{font-size:14px;margin-top:6px}
+.panel-body{padding:24px}
+.icon-box{width:45px;height:45px;border-radius:14px}
+.card-title{padding:18px 20px;gap:12px;min-height:0}
+.card-title .icon-box{width:38px;height:38px;border-radius:12px}
+.card-title p{font-size:12px;margin-top:5px}
+.card-title .tools{gap:8px}
+.tools button{font-size:13px}
+.small{font-size:12px}
+label,.field-label{font-size:12px;margin-bottom:6px}
+select,input,textarea{padding:10px 12px;font-size:14px}
+select{height:40px;border-radius:8px}
+.filters{gap:16px;margin-bottom:20px}
+.single-filter{padding:19px 30px}
+.tabs{padding:4px;margin-bottom:20px}
+.tabs button{font-size:14px;padding:10px}
+table{font-size:14px}
+th{font-size:10px;padding:14px 16px;letter-spacing:1.3px}
+td{padding:14px 16px}
+.history-table{min-width:920px;table-layout:fixed}
+.history-table th:first-child{width:23%}
+.history-table th:nth-child(2){width:7%}
+.history-table th:nth-child(3){width:8%}
+.history-table th:nth-child(4){width:9%}
+.history-table th:nth-child(5){width:10%}
+.history-table th:nth-child(6){width:10%}
+.history-table th:nth-child(7){width:17%}
+.history-table th:last-child{width:16%}
+.history-table td{overflow-wrap:anywhere;padding:13px 12px}
+.history-table td:nth-child(3),.history-table td:nth-child(4),.history-table td:nth-child(5){white-space:nowrap;overflow-wrap:normal}
+.options{justify-content:center;gap:4px}
+.options button{padding:8px 6px;border-radius:8px}
+.options svg{width:17px;height:17px}
+.period-summary{display:flex;align-items:center;justify-content:space-between;padding:15px 20px;border-top:1px solid var(--line);color:var(--muted);gap:14px}
+.period-summary b{color:var(--text);margin-left:5px}
+.hero{padding:25px;gap:13px;margin-bottom:17px;min-height:0;border-radius:21px;grid-template-columns:1.8fr 1fr 1fr 1fr}
+.greeting h1{font-size:32px;margin:8px 0 11px}
+.greeting p{font-size:14px}
+.greeting small{font-size:13px}
+.metric{padding:17px 15px;min-height:150px;border-radius:17px}
+.metric-label{font-size:12px;gap:8px}
+.metric-label svg{width:15px;height:15px}
+.metric strong{font-size:30px;margin:12px 0 6px}
+.metric span{font-size:12px}
+.dashboard-grid,.profile-grid{gap:17px}
+.stack{gap:17px}
+.timeline{padding:4px 20px 20px}
+.time-row{grid-template-columns:57px 17px 1fr;gap:12px;min-height:61px;padding:8px 0}
+.time-row time{font-size:14px}
+.time-row small{font-size:12px}
+.time-dot{width:13px;height:13px}
+.time-dot:after{left:4px;top:12px;height:54px}
+.time-row.current .time-course{padding:11px 12px;border-radius:14px}
+.notice{padding:14px 20px;gap:12px}
+.notice p{font-size:12px}
+.badge{font-size:10px;padding:5px 9px}
+.quick{padding:0 20px 20px;gap:9px}
+.quick button{padding:10px;font-size:14px;gap:10px}
+.quick .icon-box{width:34px;height:34px;border-radius:10px}
+.semester-foot{padding:16px 20px}
+.semester-foot b{font-size:20px}
+.grade-badge{font-size:16px;min-width:50px;padding:5px 12px;border-radius:9px}
+.grade-badge.good{background:#003d2c;color:#49d4a5}
+.grade-badge.high{background:#122f65;color:#9fbeff}
+.identity{padding:23px 25px;min-height:355px;border-radius:21px}
+.identity-main{gap:21px;margin-top:25px}
+.identity-main h1{font-size:27px;margin-bottom:12px}
+.identity-main p{font-size:13px;margin-bottom:12px}
+.identity-main .photo{width:108px;height:108px;border-radius:22px;font-size:34px}
+.identity-actions button{font-size:12px;padding:9px 12px}
+.identity-bottom{margin-top:45px;padding-top:21px;gap:17px}
+.identity-bottom b{font-size:22px}
+.facts{gap:19px;padding:0 21px 23px}
+.fact span{font-size:12px;margin-bottom:8px}
+.fact strong{font-size:14px}
+.credential{padding:10px 12px 12px}
+.credential-head{padding-bottom:12px;margin-bottom:10px}
+.credential-head .icon-box{width:30px;height:30px}
+.credential-field{padding:8px 12px;border-radius:14px}
+.credential-field small{font-size:10px}
+.credential-field b{font-size:14px}
+.stats{padding:14px;margin:21px 0;border-radius:19px}
+.stats span{font-size:12px}.stats b{font-size:25px}
+.curriculum-table{min-width:1180px}
+.view-switch button{font-size:12px;padding:7px 10px}
+.alert{font-size:14px;padding:20px;gap:15px}
+.chat-fab{width:58px;height:58px;bottom:61px;right:18px}
+.chat-fab svg{width:25px;height:25px}
+.modal{width:min(680px,100%);max-height:90dvh;border-radius:15px}
+.modal-header{padding:19px 20px 16px}
+.modal-header h3{font-size:15px;margin-top:6px}
+.eyebrow{font-size:11px;letter-spacing:1.5px}
+.modal-body{padding:17px 20px}
+.modal-footer{padding:17px 20px}
+.note-list{border-radius:14px}
+.note-row{padding:12px 20px;gap:17px;min-height:65px}
+.note-index{padding:12px 17px;border-radius:14px;font-size:16px}
+.note-row p{font-size:12px;margin-top:4px}
+.final-grade{display:flex;justify-content:space-between;align-items:center;padding:16px 4px 0;color:var(--muted);font-size:12px}
+.final-grade strong{font-size:18px;color:var(--text)}
+.absence-banner{display:flex;justify-content:space-between;align-items:center;gap:15px;background:#65120c;color:#ffb0a4;padding:17px;border-radius:14px;margin-bottom:13px}
+.absence-banner strong{font-size:22px}
+.attendance-list{border:1px solid var(--line);border-radius:14px;overflow:auto;max-height:min(390px,52dvh);scrollbar-width:thin;scrollbar-color:#41516a transparent}
+.attendance-row{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:12px 20px;min-height:50px;border-bottom:1px solid #2b3650}
+.attendance-row:last-child{border-bottom:0}
+.attendance-status{font-size:12px;font-weight:700;border-radius:25px;padding:6px 11px}
+.present{background:#003c2b;color:#2cdb9c}.absent{background:#6b1009;color:#ffad9a}.late{background:#593000;color:#ffae57}
+.attendance-gap{padding:10px 20px;font-size:11px;color:var(--muted);background:var(--card2)}
+.login h1{font-size:48px}
+.login-description{font-size:16px}
+.login-panel{padding:40px clamp(30px,5.3vw,85px)}
+.login input{height:58px;font-size:16px}
+.login .password-input>svg{top:19px}.login .password-input button{top:10px}
+.login-submit{height:58px;font-size:17px}
+.login .install-banner{margin-bottom:34px}
+.login .install-banner strong{font-size:14px}
+.login .install-banner a{font-size:12px}
+.login .login-description{margin-bottom:34px}
+.login #code{margin-bottom:26px}
+.login .login-footer{font-size:11px;margin-top:36px}
+@media(min-width:751px) and (max-width:1500px){
+ .content{padding:21px}.hero{padding:21px;gap:11px}.greeting h1{font-size:27px}.greeting p{font-size:12px}
+ .metric{padding:15px 12px;min-height:145px}.metric-label{font-size:11px}.metric strong{font-size:28px}.metric span{font-size:11px}
+ .card-title .tools{flex-wrap:nowrap}.tools button{font-size:12px}.identity-main h1{font-size:23px}
+ .history-table{font-size:13px}.history-table td{padding:12px 9px}.history-table th{padding:13px 9px}
+ .history-table th:first-child{width:21%}.history-table th:nth-child(7){width:17%}.history-table th:last-child{width:18%}
+ .login h1{font-size:39px}.login-panel{padding:32px}
+}
+@media(min-width:751px) and (max-width:1100px){
+ .layout{grid-template-columns:205px minmax(0,1fr)}.account{min-width:225px}.account strong{font-size:12px}.nav-item{font-size:13px;padding-left:13px;gap:10px}
+ .hero{grid-template-columns:repeat(3,1fr)}.hero .greeting{grid-column:1/-1}
+ .card-title .tools{flex-wrap:wrap}.tools{max-width:100%}
+}
+@media(min-width:751px) and (max-height:800px){
+ .login-panel{padding-top:26px;padding-bottom:20px}.login .install-banner{margin-bottom:22px}
+ .login .login-description{margin-bottom:23px}.login .login-submit{margin-top:23px}.login .login-footer{margin-top:25px}
+}
+@media(max-width:750px){
+ body{font-size:14px}.topbar{height:60px}.wordmark{font-size:13px;letter-spacing:2px}.wordmark small{font-size:9px;letter-spacing:2px}
+ .account{min-width:0;padding:8px}.account strong{font-size:10px}.account small{font-size:9px}.top-actions{gap:4px}
+ .layout{display:block;height:calc(100dvh - 60px)}.sidebar{top:60px;width:260px}.nav-item{min-height:44px;font-size:14px}
+ .content{padding:14px}.panel-head{padding:19px 16px}.panel-head h1{font-size:23px}.panel-head p{font-size:13px}.panel-body{padding:16px}
+ .card-title{padding:17px 16px}.card-title h3{font-size:17px}.card-title .tools{flex-wrap:wrap}.card-title .tools button{font-size:12px}
+ .tabs button{font-size:12px}.hero{padding:17px;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .greeting{grid-column:1/-1}.greeting h1{font-size:25px}.greeting p{font-size:12px}.metric{min-height:131px;padding:11px 9px}
+ .metric-label{font-size:10px}.metric strong{font-size:25px}.metric span{font-size:10px}
+ .profile-grid,.dashboard-grid{grid-template-columns:minmax(0,1fr)}.identity-main{align-items:flex-start}.identity-main h1{font-size:23px}
+ .identity-bottom{grid-template-columns:1fr}.quick{padding:0 16px 16px}.quick button{font-size:12px}
+ .history-table{min-width:930px;font-size:13px}.options button{min-height:40px;min-width:34px}
+ .period-summary{font-size:12px;flex-wrap:wrap}.footer{font-size:10px;padding:11px 15px}
+ .chat-fab{width:52px;height:52px;bottom:52px}.modal-backdrop{padding:12px}.modal-body{padding:15px}
+ .modal-header,.modal-footer{padding:16px}.modal-footer button{min-height:40px}.note-row{padding:12px 14px;gap:14px}
+ .absence-banner{padding:15px}.attendance-row{padding:12px 16px}.attendance-list{max-height:50dvh}
+ .login-panel{padding:27px 24px}.login h1{font-size:38px}.login .login-description{font-size:15px;margin-bottom:27px}
+ .login .install-banner{margin-bottom:29px}.login .install-banner strong{font-size:13px}
+}
