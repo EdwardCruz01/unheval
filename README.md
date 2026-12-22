@@ -23,6 +23,8 @@ El botón «Descargar» entrega el historial completo de dos páginas suministra
 
 El logo de `assets/unheval-logo.png` se utiliza como favicon y escudo de las cabeceras. La escala de la interfaz se configura en `compact.css`.
 
+La adaptación móvil está en `mobile.css`: resumen de inicio en dos columnas, encabezado compacto, navegación lateral con cierre al tocar fuera o pulsar Escape, historial en fichas por curso y tablas amplias con desplazamiento interno. El contenido utiliza el desplazamiento natural de la página y contempla las áreas seguras del teléfono.
+
 `security.js` valida los datos del perfil, restringe los formatos de fotos, escapa el contenido de texto y protege las celdas CSV frente a fórmulas. La página incluye una política CSP y una política de referencia.
 
 Pruebas: `node --test tests/*.test.cjs`.
