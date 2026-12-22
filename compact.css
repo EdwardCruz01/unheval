@@ -1,5 +1,6 @@
 /* Escala compacta: medidas reales, sin modificar el zoom del navegador. */
 body{font-size:14px}
+.crest{background-image:url('assets/unheval-logo.png');background-position:center;background-size:contain;background-repeat:no-repeat;border-radius:50%}
 svg{width:19px;height:19px}
 button{padding:9px 13px;border-radius:9px}
 h1{font-size:25px}h2{font-size:20px}h3{font-size:18px}
@@ -126,6 +127,14 @@ td{padding:14px 16px}
 .note-row p{font-size:12px;margin-top:4px}
 .final-grade{display:flex;justify-content:space-between;align-items:center;padding:16px 4px 0;color:var(--muted);font-size:12px}
 .final-grade strong{font-size:18px;color:var(--text)}
+.note-row .note-input{width:82px;margin-left:auto;flex:none;padding:7px 8px;text-align:center;border:1px solid transparent;appearance:textfield;-moz-appearance:textfield}
+.note-input::-webkit-inner-spin-button,.note-input::-webkit-outer-spin-button{appearance:none;margin:0}
+.note-row .note-input:focus{outline:2px solid #78a6ff;outline-offset:2px}
+.note-row .note-input:invalid{border-color:#ff776c}
+.notes-formula{font-size:12px;color:var(--muted);padding:10px 4px 0;line-height:1.6;overflow-wrap:anywhere}
+.notes-error{font-size:12px;color:#ffaaa0;padding:8px 4px 0}
+.notes-error:empty{display:none}
+button:disabled{cursor:not-allowed;opacity:.5}
 .absence-banner{display:flex;justify-content:space-between;align-items:center;gap:15px;background:#65120c;color:#ffb0a4;padding:17px;border-radius:14px;margin-bottom:13px}
 .absence-banner strong{font-size:22px}
 .attendance-list{border:1px solid var(--line);border-radius:14px;overflow:auto;max-height:min(390px,52dvh);scrollbar-width:thin;scrollbar-color:#41516a transparent}

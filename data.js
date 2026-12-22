@@ -1,11 +1,11 @@
 const SCHOOL='INGENIERÍA DE SISTEMAS (HUANUCO) / PREGRADO';
 const STUDENT={code:'2025150006',password:'Armando01.',name:'CRUZ VALDIVIA EDWARD LENIN',dni:'61017024'};
 const HISTORY=[
-['1201','ESTADÍSTICA DESCRIPTIVA',3,'02',14,'08/12/2026','RIVERA VIDAL DE SANCHEZ HEIDY VELSY',[4,13,8,12]],
-['2202','CAMPOS ELECTROMAGNÉTICOS',3,'Grupo único',11,'11/12/2026','NUÑEZ PEREZ OSCAR ALFONSO',[3,1,8,14]],
-['2204','INTRODUCCIÓN A LAS REDES',3,'01',12,'09/12/2026','PASQUEL CAJAS ALEXANDER FRANK',null],
-['2205','SISTEMAS OPERATIVOS',4,'01',14,'02/12/2026','JESUS TOLENTINO INES EUSEBIA',[4,7,10,5]],
-['2206','DISEÑO DE BASE DE DATOS',4,'01',18,'02/12/2026','CHUQUIYAURI SALDIVAR ELMER SANTIAGO',[11,18,20,18]]];
+['1201','ESTADÍSTICA DESCRIPTIVA',3,'02',null,'08/12/2026','RIVERA VIDAL DE SANCHEZ HEIDY VELSY'],
+['2202','CAMPOS ELECTROMAGNÉTICOS',3,'Grupo único',null,'11/12/2026','NUÑEZ PEREZ OSCAR ALFONSO'],
+['2204','INTRODUCCIÓN A LAS REDES',3,'01',null,'09/12/2026','PASQUEL CAJAS ALEXANDER FRANK'],
+['2205','SISTEMAS OPERATIVOS',4,'01',null,'02/12/2026','JESUS TOLENTINO INES EUSEBIA'],
+['2206','DISEÑO DE BASE DE DATOS',4,'01',null,'02/12/2026','CHUQUIYAURI SALDIVAR ELMER SANTIAGO']];
 // Datos transcritos de las capturas y de la lista proporcionada.
 const PLAN_TEXT=`1|1101|CIENCIAS MATEMÁTICAS|6|—|13|08/12/2025||CONVALIDACION|2026 I
 1|1102|COMUNICACIÓN|6|—
@@ -74,16 +74,45 @@ const PLAN_TEXT=`1|1101|CIENCIAS MATEMÁTICAS|6|—|13|08/12/2025||CONVALIDACION
 5|5206|AUDITORÍA DE SISTEMAS|4|5104`;
 const PLAN=PLAN_TEXT.split('\n').map(line=>{const a=line.split('|');return {year:+a[0],code:a[1],name:a[2],credits:+a[3],prereq:a[4],grade:a[5]?+a[5]:null,date:a[6]||'—',teacher:a[7]||'',mode:a[8]||'',period:a[9]==='E'?'':a[9]||'',type:a[10]==='E'||a[9]==='E'?'ELECTIVO':'OBLIGATORIO'};});
 const PAYMENTS=[['16/03/2026','182050070002201','MATRICULA ALUMNOS REGULARES',50],['03/01/2026','182050070000101','CURSO DE VERANO',200],['27/03/2025','0027421','CONVALIDACIONES DE PREGRADO',33]];
-// Los promedios finales provienen del PDF; las evaluaciones, de las capturas.
-const NOTE_DETAILS={
- '1201':[['PEUI',1,4],['PEUII',1,13],['PEUIII',1,8],['PEUIV',1,12]],
- '2202':[['PCU - I',1,3],['PCU - II',2,1],['PCU - III',3,8],['PCU - IV',4,14]],
+// Parciales ajustadas para la simulación: producen los finales del PDF.
+// Se conservan los pesos de las capturas. PDU-I se actualiza a 14.
+const DEFAULT_NOTE_DETAILS={
+ '1201':[['PEUI',1,15],['PEUII',1,13],['PEUIII',1,16],['PEUIV',1,12]],
+ '2202':[['PCU - I',1,8],['PCU - II',2,11],['PCU - III',3,8],['PCU - IV',4,14]],
  '2204':[['Unidad I',1,11],['Unidad II',1,6],['Unidad III',1,16],['Trabajo Final',3,13]],
- '2205':[['Unidad I',1,4],['Unidad II',1,7],['Unidad III',1,10],['Unidad IV',2,5]],
- '2206':[['PDU-I',1,11],['PDU-II',1,18],['PDU-III',2,20],['PDU-IV',3,18]]
+ '2205':[['Unidad I',1,14],['Unidad II',1,12],['Unidad III',1,14],['Unidad IV',2,15]],
+ '2206':[['PDU-I',1,14],['PDU-II',1,18],['PDU-III',2,20],['PDU-IV',3,18]]
 };
-HISTORY[2][7]=[11,6,16,13];
-HISTORY.forEach(c=>{const row=PLAN.find(p=>p.code===c[0]);Object.assign(row,{grade:c[4],date:c[5],teacher:c[6],mode:'REGULAR',period:'2026 II'});});
+const NOTE_DETAILS=JSON.parse(JSON.stringify(DEFAULT_NOTE_DETAILS));
+const NOTES_STORAGE_KEY='aac-evaluations-v1';
+function calculateCourseAverage(details){
+ if(!Array.isArray(details)||!details.length)throw new Error('Faltan evaluaciones.');
+ let sum=0,weights=0;
+ for(const [,weight,note] of details){
+  if(!Number.isFinite(weight)||weight<=0||!Number.isFinite(note)||note<0||note>20)throw new Error('Las notas deben estar entre 0 y 20.');
+  sum+=weight*note;weights+=weight;
+ }
+ return Number((sum/weights).toFixed(2));
+}
+// Sólo se recuperan notas válidas; los nombres y pesos proceden de la configuración.
+try{
+ const stored=JSON.parse(localStorage.getItem(NOTES_STORAGE_KEY)||'{}');
+ for(const [code,defaults] of Object.entries(DEFAULT_NOTE_DETAILS)){
+  const values=stored?.[code];
+  if(Array.isArray(values)&&values.length===defaults.length&&values.every(n=>Number.isFinite(n)&&n>=0&&n<=20)){
+   NOTE_DETAILS[code]=defaults.map(([label,weight],i)=>[label,weight,values[i]]);
+  }
+ }
+}catch{/* El almacenamiento puede no estar disponible o contener datos inválidos. */}
+function syncCourseGrades(){
+ HISTORY.forEach(c=>{
+  c[4]=calculateCourseAverage(NOTE_DETAILS[c[0]]);
+  c[7]=NOTE_DETAILS[c[0]].map(n=>n[2]);
+  const row=PLAN.find(p=>p.code===c[0]);
+  Object.assign(row,{grade:c[4],date:c[5],teacher:c[6],mode:'REGULAR',period:'2026 II'});
+ });
+}
+syncCourseGrades();
 const ACADEMIC_RECORDS={
  '2026 - II':HISTORY,
  '2026 - I':PLAN.filter(c=>c.grade!==null&&c.period==='2026 I').map(c=>[c.code,c.name,c.credits,c.code==='1104'?'02':c.code==='5107'?'01':'—',c.grade,c.date,c.teacher||'—',null,c.mode]),
@@ -105,16 +134,34 @@ const ACADEMIC_RECORDS={
  ['2108','TEORÍA DE LENGUAJES Y COMPILADORES',3,'—',14,'22/07/2025','LEON TRUJILLO MARX DANLY',null,'REGULAR']]
 };
 const PERIOD_SUMMARIES={
- '2026 - II':{credits:17,average:14.06},
+ '2026 - II':{credits:17,average:HISTORY.reduce((s,c)=>s+c[2]*c[4],0)/17},
  '2026 - I':{credits:60,average:14.35},
  '2025 - II':{credits:23,average:12.39},
  '2025 - I':{credits:27,average:14.76}
 };
-const APPROVED_CREDITS=PLAN.filter(c=>c.grade!==null&&c.grade>=11).reduce((s,c)=>s+c.credits,0);
-const REMAINING_CREDITS=228-APPROVED_CREDITS;
-const PROGRESS_PERCENT=Math.round(APPROVED_CREDITS/228*100);
-const accumulated=PLAN.filter(c=>c.grade!==null);
-const ACCUMULATED_AVERAGE=accumulated.reduce((s,c)=>s+c.credits*c.grade,0)/accumulated.reduce((s,c)=>s+c.credits,0);
+let APPROVED_CREDITS,REMAINING_CREDITS,PROGRESS_PERCENT,ACCUMULATED_AVERAGE;
+function refreshAcademicTotals(){
+ syncCourseGrades();
+ PERIOD_SUMMARIES['2026 - II'].average=HISTORY.reduce((s,c)=>s+c[2]*c[4],0)/PERIOD_SUMMARIES['2026 - II'].credits;
+ APPROVED_CREDITS=PLAN.filter(c=>c.grade!==null&&c.grade>=11).reduce((s,c)=>s+c.credits,0);
+ REMAINING_CREDITS=228-APPROVED_CREDITS;
+ PROGRESS_PERCENT=Math.round(APPROVED_CREDITS/228*100);
+ const accumulated=PLAN.filter(c=>c.grade!==null);
+ ACCUMULATED_AVERAGE=accumulated.reduce((s,c)=>s+c.credits*c.grade,0)/accumulated.reduce((s,c)=>s+c.credits,0);
+}
+function saveCourseNotes(code,values){
+ const defaults=DEFAULT_NOTE_DETAILS[code];
+ if(!defaults||!Array.isArray(values)||values.length!==defaults.length)throw new Error('Evaluaciones inválidas.');
+ const details=defaults.map(([label,weight],i)=>[label,weight,values[i]]);
+ calculateCourseAverage(details);
+ NOTE_DETAILS[code]=details;
+ refreshAcademicTotals();
+ try{
+  localStorage.setItem(NOTES_STORAGE_KEY,JSON.stringify(Object.fromEntries(Object.entries(NOTE_DETAILS).map(([key,notes])=>[key,notes.map(n=>n[2])]))));
+  return true;
+ }catch{return false;}
+}
+refreshAcademicTotals();
 // Sólo fechas visibles: no se generan asistencias para intervalos no capturados.
 const ATTENDANCE={
  '1201':{percent:52.94,rows:[['11/12/2026','Tarde'],['08/12/2026','Presente'],['04/12/2026','Ausente'],['01/12/2026','Presente'],['27/11/2026','Ausente'],['24/11/2026','Ausente'],['20/11/2026','Tarde'],['17/11/2026','Ausente'],['11/09/2026','Presente'],['08/09/2026','Presente'],['04/09/2026','Ausente'],['01/09/2026','Presente'],['28/08/2026','Ausente'],['25/08/2026','Ausente'],['21/08/2026','Ausente'],['18/08/2026','Ausente']]},

@@ -35,7 +35,27 @@ function modal(eyebrow,title,body,footer=''){returnFocus=document.activeElement;
 function closeModal(){$('#modal-root').innerHTML='';returnFocus?.focus()}
 function showNotes(i){
  const c=historyRows()[i], details=historyPeriod==='2026 - II'?NOTE_DETAILS[c[0]]:null;
- modal('DETALLE DE NOTAS',c[1],details?`<div class="note-list">${details.map(([label,weight,n],j)=>`<div class="note-row"><span class="note-index">${j+1}</span><div><b>${label}</b><p>Peso ${weight.toFixed(2)}</p></div><span class="grade-badge ${n<11?'bad':n>=17?'good':n>=14?'high':''}">${n.toFixed(2)}</span></div>`).join('')}</div><div class="final-grade"><span>Promedio final registrado</span><strong>${c[4].toFixed(2)}</strong></div>`:'<p class="muted">No se proporcionaron las notas parciales de este curso.</p><p style="margin-top:15px">Promedio final: '+grade(c[4])+'</p>');
+ if(!details){modal('DETALLE DE NOTAS',c[1],'<p class="muted">No se proporcionaron las notas parciales de este curso.</p><p style="margin-top:15px">Promedio final: '+grade(c[4])+'</p>');return;}
+ modal('DETALLE DE NOTAS',c[1],`<form id="notes-form"><div class="note-list">${details.map(([label,weight,n],j)=>`<div class="note-row"><span class="note-index">${j+1}</span><div><b>${label}</b><p>Peso ${weight.toFixed(2)}</p></div><input class="note-input grade-badge ${n<11?'bad':n>=17?'good':n>=14?'high':''}" type="number" name="note-${j}" aria-label="${label}, nota" min="0" max="20" step="0.01" value="${n.toFixed(2)}" required></div>`).join('')}</div><div class="final-grade"><span>Promedio final calculado</span><strong id="notes-average" aria-live="polite">${calculateCourseAverage(details).toFixed(2)}</strong></div><p class="notes-formula" id="notes-formula"></p><p class="notes-error" id="notes-error" role="alert"></p></form>`,`<button type="submit" form="notes-form" id="notes-save" class="primary">Guardar notas</button>`);
+ const form=$('#notes-form');
+ function readNotes(){return [...form.querySelectorAll('.note-input')].map(el=>el.valueAsNumber);}
+ function updatePreview(){
+  try{
+   const values=readNotes(), draft=details.map(([label,weight],j)=>[label,weight,values[j]]);
+   const average=calculateCourseAverage(draft), totalWeight=draft.reduce((s,n)=>s+n[1],0);
+   $('#notes-average').textContent=average.toFixed(2);
+   $('#notes-formula').textContent='('+draft.map(([,w,n])=>`${n} × ${w}`).join(' + ')+`) ÷ ${totalWeight} = ${average.toFixed(2)}`;
+   $('#notes-error').textContent='';$('#notes-save').disabled=false;
+   form.querySelectorAll('.note-input').forEach((el,j)=>{el.classList.toggle('bad',values[j]<11);el.classList.toggle('good',values[j]>=17);el.classList.toggle('high',values[j]>=14&&values[j]<17);});
+  }catch(error){$('#notes-average').textContent='—';$('#notes-formula').textContent='';$('#notes-error').textContent=error.message;$('#notes-save').disabled=true;}
+ }
+ form.addEventListener('input',updatePreview);
+ form.addEventListener('submit',e=>{
+  e.preventDefault();if(!form.reportValidity())return;
+  try{const persisted=saveCourseNotes(c[0],readNotes());closeModal();renderPage();toast(persisted?'Notas guardadas y promedios actualizados':'Notas actualizadas para esta sesión; el navegador no permitió guardarlas.');}
+  catch(error){$('#notes-error').textContent=error.message;}
+ });
+ updatePreview();
 }
 function showAttendance(i){
  const c=historyRows()[i], data=historyPeriod==='2026 - II'?ATTENDANCE[c[0]]:null;
